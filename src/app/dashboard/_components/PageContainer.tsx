@@ -5,6 +5,7 @@ import { type UIEvent, useEffect, useState } from "react";
 
 import { useQueryParams } from "#utils/hooks/useQueryParams";
 
+import Finance from "./Finance/Finance";
 import NavTopBar from "./Orders/NavTopBar";
 import Orders from "./Orders/Orders";
 import Settings from "./Settings/Settings";
@@ -35,6 +36,7 @@ export default function PageContainer() {
 				{
 					{
 						orders: <Orders onScroll={onScroll} />,
+						finance: <Finance onScroll={onScroll} />,
 						settings: <Settings onScroll={onScroll} />,
 					}[tab]
 				}

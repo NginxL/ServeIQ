@@ -3,6 +3,7 @@ import type { UIEvent } from "react";
 import InventoryEditor from "./InventoryEditor";
 import MenuEditor from "./MenuEditor/MenuEditor";
 import SettingsAccount from "./SettingsAccount";
+import StaffEditor from "./StaffEditor";
 import TableEditor from "./TableEditor";
 import "./settings.scss";
 
@@ -21,6 +22,7 @@ const Settings = (props: TSettingsProps) => {
 					menu: <MenuEditor />,
 
 					tables: <TableEditor />,
+					staff: <StaffEditor />,
 				}[subTab]
 			}
 		</div>

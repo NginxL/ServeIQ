@@ -1,0 +1,148 @@
+.staffEditor {
+	box-sizing: border-box;
+	background: var(--colorBackgroundSecondary);
+	color: var(--colorContentPrimary);
+	height: 100%;
+	overflow-y: auto;
+	padding: 42px clamp(20px, 5vw, 64px) 48px;
+}
+
+.staffHeader {
+	align-items: center;
+	display: flex;
+	gap: 20px;
+	justify-content: space-between;
+	margin: 0 auto 28px;
+	max-width: 1000px;
+
+	h1 {
+		font-size: 34px;
+		font-variation-settings: "wdth" 75, "wght" 500;
+		margin: 0;
+
+		span {
+			font-variation-settings: "wdth" 75, "wght" 300;
+		}
+	}
+}
+
+.staffEyebrow {
+	color: var(--colorContentTertiary);
+	font-size: 13px;
+	letter-spacing: 0.12em;
+	margin: 0 0 8px;
+	text-transform: uppercase;
+}
+
+.staffSummary,
+.staffMuted {
+	color: var(--colorContentSecondary);
+	margin: 8px 0 0;
+}
+
+.staffGrid {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+	margin: 0 auto;
+	max-width: 1000px;
+}
+
+.staffCard {
+	align-items: center;
+	background: var(--colorBackgroundPrimary);
+	border-radius: 20px;
+	box-shadow: 0 10px 10px -10px rgb(0 0 0 / 10%);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	padding: 20px;
+
+	&.inactive {
+		opacity: 0.6;
+	}
+}
+
+.staffAvatar {
+	align-items: center;
+	background: hsl(var(--colorBrandPrimary));
+	border-radius: 14px;
+	color: var(--colorBackgroundPrimary);
+	display: flex;
+	flex: 0 0 48px;
+	height: 48px;
+	justify-content: center;
+}
+
+.staffDetails {
+	flex: 1;
+	min-width: 140px;
+
+	h2 {
+		font-size: 20px;
+		margin: 0;
+	}
+
+	p {
+		color: var(--colorContentSecondary);
+		margin: 5px 0 0;
+		text-transform: capitalize;
+	}
+}
+
+.staffActions {
+	display: flex;
+	gap: 6px;
+}
+
+.staffModal {
+	min-width: min(440px, 78vw);
+	padding: 6px;
+
+	h2 {
+		font-size: 30px;
+		font-variation-settings: "wdth" 75, "wght" 500;
+		margin: 0;
+
+		span {
+			font-variation-settings: "wdth" 75, "wght" 300;
+		}
+	}
+
+	.staffField {
+		margin-top: 18px;
+		width: 100%;
+	}
+}
+
+.staffSelect {
+	background: var(--colorBackgroundSecondary);
+	border: 0;
+	border-radius: 12px;
+	box-sizing: border-box;
+	color: var(--colorContentPrimary);
+	display: block;
+	font: inherit;
+	margin-top: 18px;
+	padding: 12px 14px;
+	text-transform: capitalize;
+	width: 100%;
+}
+
+.staffModalActions {
+	display: flex;
+	gap: 10px;
+	justify-content: flex-end;
+	margin-top: 24px;
+}
+
+@media (width <= 600px) {
+	.staffEditor {
+		padding: 28px 16px 36px;
+	}
+
+	.staffHeader {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+}

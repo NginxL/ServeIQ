@@ -8,6 +8,7 @@ import "./dashboard.scss";
 
 const navItems = [
 	{ label: "orders", icon: "e43b", value: "orders" },
+	{ label: "finance", icon: "f201", value: "finance" },
 	{ label: "settings", icon: "f013", value: "settings" },
 ];
 

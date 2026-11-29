@@ -12,11 +12,16 @@ const subNavItems = {
 		{ label: "active", route: "active" },
 		{ label: "history", route: "history" },
 	],
+	finance: [
+		{ label: "overview", route: "overview" },
+		{ label: "expenses", route: "expenses" },
+	],
 	settings: [
 		{ label: "account", route: "account" },
 		{ label: "menu", route: "menu" },
 		{ label: "tables", route: "tables" },
 		{ label: "inventory", route: "inventory" },
+		{ label: "staff", route: "staff" },
 	],
 } as Record<string, Array<{ label: string; route: string }>>;
 
