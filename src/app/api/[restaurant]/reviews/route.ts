@@ -20,8 +20,12 @@ export async function POST(req: Request, { params }: { params: Promise<{ restaur
 		const session = await requireCustomerSession();
 		const { restaurant } = await params;
 		if (session.restaurant.username !== restaurant) throw { status: 403, message: "Review belongs to another restaurant" };
-		const { rating, comment } = await req.json();
-		if (!Number.isInteger(rating) || rating < 1 || rating > 5 || !comment?.trim()) throw { status: 400, message: "Rating and comment are required" };
+		const body = (await req.json().catch(() => null)) as { comment?: unknown; rating?: unknown } | null;
+		if (!body) throw { message: "Invalid request body", status: 400 };
+		const { comment, rating: rawRating } = body;
+		const rating = Number(rawRating);
+		if (!Number.isInteger(rating) || rating < 1 || rating > 5 || typeof comment !== "string" || !comment.trim())
+			throw { message: "Rating and comment are required", status: 400 };
 		await connectDB();
 		const review = await Reviews.findOneAndUpdate(
 			{ restaurantID: restaurant, customer: session.customer._id },

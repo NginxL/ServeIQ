@@ -1,9 +1,12 @@
 "use client";
 
+import { useSession } from "next-auth/react";
 import type { ChangeEvent, FormEvent } from "react";
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { Button, Textfield } from "xtreme-ui";
 
+import { useOrder } from "#components/context/useContext";
 import NoContent from "#components/layout/NoContent";
 
 import "./customerTabs.scss";
@@ -17,6 +20,9 @@ export interface CustomerReview {
 }
 
 export default function ReviewsTab({ restaurant, reviews, loading, onReviewSaved }: ReviewsTabProps) {
+	const session = useSession();
+	const { setLoginOpen } = useOrder();
+	const canReview = session.status === "authenticated" && session.data?.role === "customer";
 	const [rating, setRating] = useState(5);
 	const [comment, setComment] = useState("");
 	const [saving, setSaving] = useState(false);
@@ -33,10 +39,15 @@ export default function ReviewsTab({ restaurant, reviews, loading, onReviewSaved
 				headers: { "Content-Type": "application/json" },
 				method: "POST",
 			});
-			if (response.ok) {
-				setComment("");
-				await onReviewSaved();
+			const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+			if (!response.ok) {
+				toast.error(payload?.message || "Unable to post review");
+				return;
 			}
+			toast.success("Review posted");
+			setComment("");
+			setRating(5);
+			await onReviewSaved();
 		} finally {
 			setSaving(false);
 		}
@@ -48,34 +59,45 @@ export default function ReviewsTab({ restaurant, reviews, loading, onReviewSaved
 				<p className="eyebrow">Guest voices</p>
 				<h1>Reviews</h1>
 			</div>
-			<form className="reviewForm" onSubmit={submitReview}>
-				<div>
-					<p className="eyebrow">Your turn</p>
-					<h2>Share your experience</h2>
+			{canReview && (
+				<form className="reviewForm" onSubmit={submitReview}>
+					<div>
+						<p className="eyebrow">Your turn</p>
+						<h2>Share your experience</h2>
+					</div>
+					<div className="reviewFormFields">
+						<fieldset className="ratingField">
+							<legend className="ratingLabel">Your rating</legend>
+							<div className="starRating">
+								{[1, 2, 3, 4, 5].map((value) => (
+									<label className={value <= rating ? "active" : ""} key={value}>
+										<input
+											aria-label={`${value} star${value === 1 ? "" : "s"}`}
+											checked={rating === value}
+											name="rating"
+											onChange={onRatingChange}
+											type="radio"
+											value={value}
+										/>
+										<span aria-hidden="true">★</span>
+									</label>
+								))}
+							</div>
+						</fieldset>
+						<Textfield className="reviewField" onChange={handleCommentChange} placeholder="Write a review" required textarea value={comment} />
+						<Button disabled={saving} label="Post review" loading={saving} type="submit" />
+					</div>
+				</form>
+			)}
+			{!canReview && session.status !== "loading" && (
+				<div className="reviewForm">
+					<div>
+						<p className="eyebrow">Your turn</p>
+						<h2>Share your experience</h2>
+					</div>
+					<Button label="Sign in to review" onClick={() => setLoginOpen(true)} />
 				</div>
-				<div className="reviewFormFields">
-					<fieldset className="ratingField">
-						<legend className="ratingLabel">Your rating</legend>
-						<div className="starRating">
-							{[1, 2, 3, 4, 5].map((value) => (
-								<label className={value <= rating ? "active" : ""} key={value}>
-									<input
-										aria-label={`${value} star${value === 1 ? "" : "s"}`}
-										checked={rating === value}
-										name="rating"
-										onChange={onRatingChange}
-										type="radio"
-										value={value}
-									/>
-									<span aria-hidden="true">★</span>
-								</label>
-							))}
-						</div>
-					</fieldset>
-					<Textfield className="reviewField" onChange={handleCommentChange} placeholder="Write a review" required textarea value={comment} />
-					<Button disabled={saving} label="Post review" loading={saving} type="submit" />
-				</div>
-			</form>
+			)}
 			<div className="reviewSummary">
 				<strong>{average ? average.toFixed(1) : "—"}</strong>
 				<div>
