@@ -14,7 +14,10 @@ export async function POST(req: Request) {
 
 		if (!body?.orderID) throw { message: "Order id is required to perform an action", status: 400 };
 		if (!ORDER_ACTIONS.includes(body?.action)) throw { message: "Invalid action provided", status: 400 };
-		if (session.role === "kitchen" && !["preparing", "ready", "complete"].includes(body.action))
+		if (
+			session.role === "kitchen" &&
+			!["preparing", "ready", "complete", "itemToggle", "hold", "unhold", "rush", "normal", "note", "rejectOnActive"].includes(body.action)
+		)
 			throw { message: "Kitchen staff can only update preparation state", status: 403 };
 
 		await connectDB();
@@ -42,6 +45,19 @@ export async function POST(req: Request) {
 		if (body.action === "complete") order.state = "complete";
 		if (body.action === "preparing") order.state = "preparing";
 		if (body.action === "ready") order.state = "ready";
+
+		if (body.action === "itemToggle") {
+			const productIndex = Number(body.productIndex);
+			if (!Number.isInteger(productIndex) || productIndex < 0) throw { message: "Invalid product index", status: 400 };
+			const product = order.products[productIndex];
+			if (!product) throw { message: "Invalid product index", status: 400 };
+			product.prepared = !product.prepared;
+		}
+		if (body.action === "hold") order.held = true;
+		if (body.action === "unhold") order.held = false;
+		if (body.action === "rush") order.priority = "rush";
+		if (body.action === "normal") order.priority = "normal";
+		if (body.action === "note") order.notes = typeof body.note === "string" ? body.note.trim().slice(0, 200) : "";
 
 		if (["reject", "rejectOnActive"].includes(body.action) && order.stockReserved) {
 			const releasedProducts =

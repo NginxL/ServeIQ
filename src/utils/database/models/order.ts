@@ -4,15 +4,19 @@ import type { TCustomer } from "./customer";
 import type { TMenu } from "./menu";
 
 const orderState = ["active", "preparing", "ready", "reject", "cancel", "complete"] as const;
-export const ORDER_ACTIONS = ["accept", "preparing", "ready", "complete", "reject", "rejectOnActive"] as const;
+export const ORDER_ACTIONS = ["accept", "preparing", "ready", "complete", "reject", "rejectOnActive", "itemToggle", "hold", "unhold", "rush", "normal", "note"] as const;
 export type TOrderAction = (typeof ORDER_ACTIONS)[number];
 const OrderSchema = new mongoose.Schema<TOrder>(
 	{
 		customer: { ref: "customers", type: mongoose.Schema.Types.ObjectId },
+		held: { default: false, type: Boolean },
+		notes: { trim: true, type: String },
 		orderTotal: { type: Number },
+		priority: { default: "normal", enum: ["normal", "rush"], lowercase: true, type: String },
 		products: [
 			{
 				adminApproved: { default: false, type: Boolean },
+				prepared: { default: false, type: Boolean },
 				price: { required: true, type: Number },
 				product: { ref: "menus", type: mongoose.Schema.Types.ObjectId },
 				quantity: { default: 1, type: Number },
@@ -46,6 +50,9 @@ export type TOrder = HydratedDocument<{
 	stockReserved: boolean;
 	orderTotal: number;
 	taxTotal: number;
+	held: boolean;
+	notes?: string;
+	priority: "normal" | "rush";
 	products: TProduct[];
 }>;
 
@@ -56,4 +63,5 @@ export type TProduct = TMenu & {
 	price: number;
 	tax: number;
 	adminApproved: boolean;
+	prepared: boolean;
 };

@@ -32,6 +32,52 @@
 		gap: 16px;
 	}
 
+	.toolbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-bottom: 18px;
+
+		input,
+		select {
+			padding: 9px 12px;
+			border: 1px solid var(--colorContentTertiary);
+			border-radius: 10px;
+			background: var(--colorBackgroundSecondary);
+			color: inherit;
+			font: inherit;
+		}
+	}
+
+	.ticketHeader strong {
+		display: block;
+		text-align: right;
+	}
+
+	.badges {
+		display: flex;
+		justify-content: flex-end;
+		gap: 6px;
+		margin-top: 6px;
+	}
+
+	.badge {
+		padding: 2px 8px;
+		border-radius: 999px;
+		font-size: 12px;
+		font-weight: 600;
+	}
+
+	.badge.rush {
+		background: #c0392b;
+		color: white;
+	}
+
+	.badge.held {
+		background: var(--colorContentTertiary);
+		color: var(--colorBackground);
+	}
+
 	.tickets {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
@@ -63,10 +109,40 @@
 		margin: 0 0 20px;
 		padding: 0;
 		list-style: none;
+
+		label {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			cursor: pointer;
+		}
+
+		.done span {
+			opacity: 0.5;
+			text-decoration: line-through;
+		}
+	}
+
+	.noteInput {
+		width: 100%;
+		margin-bottom: 12px;
+		padding: 9px 12px;
+		border: 1px solid var(--colorContentTertiary);
+		border-radius: 10px;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+	}
+
+	.ticketActions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
 	}
 
 	.ticket button {
-		width: 100%;
+		width: auto;
+		flex: 1 1 110px;
 		padding: 11px 16px;
 		border: 0;
 		border-radius: 10px;
@@ -74,6 +150,12 @@
 		color: white;
 		cursor: pointer;
 		font: inherit;
+	}
+
+	.ticket button.secondary {
+		border: 1px solid var(--colorContentTertiary);
+		background: transparent;
+		color: var(--colorContent);
 	}
 
 	.ticket button:disabled {
