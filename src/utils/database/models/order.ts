@@ -5,6 +5,7 @@ import type { TMenu } from "./menu";
 
 const orderState = ["active", "preparing", "ready", "reject", "cancel", "complete"] as const;
 export const ORDER_ACTIONS = ["accept", "preparing", "ready", "complete", "reject", "rejectOnActive", "itemToggle", "hold", "unhold", "rush", "normal", "note"] as const;
+export const KITCHEN_ACTIONS = ["preparing", "ready", "complete", "itemToggle", "hold", "unhold", "rush", "normal", "note", "rejectOnActive"] as const;
 export type TOrderAction = (typeof ORDER_ACTIONS)[number];
 const OrderSchema = new mongoose.Schema<TOrder>(
 	{

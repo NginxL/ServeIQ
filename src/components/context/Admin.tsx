@@ -83,10 +83,7 @@ export const AdminProvider = ({ children }: TAdminProviderProps) => {
 		const refresh = window.setInterval(() => mutate(), 15_000);
 		const update = () => mutate();
 		events.addEventListener("order.created", update);
-		events.addEventListener("order.accepted", update);
-		events.addEventListener("order.preparing", update);
-		events.addEventListener("order.ready", update);
-		events.addEventListener("order.completed", update);
+		events.addEventListener("order.updated", update);
 		return () => {
 			events.close();
 			window.clearInterval(refresh);

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 
 import connectDB from "#utils/database/connect";
 import { getStockRequirements, releaseStock } from "#utils/database/helper/inventory";
-import { ORDER_ACTIONS, Orders, type TOrder } from "#utils/database/models/order";
+import { KITCHEN_ACTIONS, ORDER_ACTIONS, Orders, type TOrder } from "#utils/database/models/order";
 import { requireStaffSession } from "#utils/helper/authHelper";
 import { CatchNextResponse } from "#utils/helper/common";
 import { publish } from "#utils/realtime/bus";
@@ -14,11 +14,7 @@ export async function POST(req: Request) {
 
 		if (!body?.orderID) throw { message: "Order id is required to perform an action", status: 400 };
 		if (!ORDER_ACTIONS.includes(body?.action)) throw { message: "Invalid action provided", status: 400 };
-		if (
-			session.role === "kitchen" &&
-			!["preparing", "ready", "complete", "itemToggle", "hold", "unhold", "rush", "normal", "note", "rejectOnActive"].includes(body.action)
-		)
-			throw { message: "Kitchen staff can only update preparation state", status: 403 };
+		if (session.role === "kitchen" && !KITCHEN_ACTIONS.includes(body.action)) throw { message: "Kitchen staff can only update preparation state", status: 403 };
 
 		await connectDB();
 
@@ -47,11 +43,14 @@ export async function POST(req: Request) {
 		if (body.action === "ready") order.state = "ready";
 
 		if (body.action === "itemToggle") {
-			const productIndex = Number(body.productIndex);
+			const { productIndex } = body;
 			if (!Number.isInteger(productIndex) || productIndex < 0) throw { message: "Invalid product index", status: 400 };
 			const product = order.products[productIndex];
-			if (!product) throw { message: "Invalid product index", status: 400 };
-			product.prepared = !product.prepared;
+			if (!product?.adminApproved) throw { message: "Invalid product index", status: 400 };
+			const result = await Orders.updateOne({ _id: order._id, "products._id": product._id }, { $set: { "products.$.prepared": !product.prepared } });
+			if (!result.matchedCount) throw { message: "Order changed, please retry", status: 409 };
+			publish(order.restaurantID, "order.updated", { orderID: order._id.toString() });
+			return NextResponse.json({ message: "Order placed successfully", status: 200 });
 		}
 		if (body.action === "hold") order.held = true;
 		if (body.action === "unhold") order.held = false;
@@ -70,7 +69,7 @@ export async function POST(req: Request) {
 		}
 
 		await order.save();
-		publish(order.restaurantID, `order.${body.action === "accept" ? "accepted" : body.action}`, { orderID: order._id.toString() });
+		publish(order.restaurantID, "order.updated", { orderID: order._id.toString() });
 
 		return NextResponse.json({ message: "Order placed successfully", status: 200 });
 	} catch (err) {

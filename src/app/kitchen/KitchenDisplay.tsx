@@ -79,10 +79,7 @@ export default function KitchenDisplay() {
 			beep();
 			loadOrders();
 		});
-		events.addEventListener("order.accepted", loadOrders);
-		events.addEventListener("order.preparing", loadOrders);
-		events.addEventListener("order.ready", loadOrders);
-		events.addEventListener("order.complete", loadOrders);
+		events.addEventListener("order.updated", loadOrders);
 		events.addEventListener("inventory.low", (event) => {
 			const data = JSON.parse((event as MessageEvent).data) as { name?: string; stock?: number; unit?: string };
 			setLowStock((items) => [...new Set([...items, `${data.name ?? "Ingredient"} (${data.stock ?? 0} ${data.unit ?? ""})`])]);
@@ -229,6 +226,7 @@ export default function KitchenDisplay() {
 									className="noteInput"
 									defaultValue={order.notes}
 									key={`${order._id}-${order.notes ?? ""}`}
+									maxLength={200}
 									onBlur={(event) => {
 										const note = event.target.value.trim();
 										if (note !== (order.notes ?? "")) performAction(order._id, "note", { note });

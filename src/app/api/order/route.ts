@@ -18,6 +18,7 @@ export async function GET() {
 		const order = (await Orders.findOne({ restaurantID, customer, state: { $in: ["active", "preparing", "ready"] } })
 			.populate<{ customer: TCustomer }>("customer")
 			.populate<{ products: { product: TMenu }[] }>("products.product")
+			.select("-notes")
 			.lean()) as unknown as TOrder | null;
 
 		return NextResponse.json(flattenOrderProducts(order));

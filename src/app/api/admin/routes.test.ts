@@ -6,7 +6,9 @@ const tableSave = vi.fn();
 const Tables = vi.fn().mockImplementation(() => ({ save: tableSave }));
 const orderFind = vi.fn();
 const orderFindById = vi.fn();
+const orderUpdateOne = vi.fn();
 const orderSave = vi.fn();
+const publish = vi.fn();
 let kitchenOrder: {
 	_id: string;
 	held: boolean;
@@ -27,12 +29,13 @@ vi.mock("#utils/helper/common", () => ({
 vi.mock("#utils/database/models/table", () => ({ Tables }));
 vi.mock("#utils/database/models/account", () => ({ Accounts: { updateOne: vi.fn() } }));
 vi.mock("#utils/database/models/order", () => ({
+	KITCHEN_ACTIONS: ["preparing", "ready", "complete", "itemToggle", "hold", "unhold", "rush", "normal", "note", "rejectOnActive"],
 	ORDER_ACTIONS: ["accept", "preparing", "ready", "complete", "reject", "rejectOnActive", "itemToggle", "hold", "unhold", "rush", "normal", "note"],
-	Orders: { find: orderFind, findById: orderFindById },
+	Orders: { find: orderFind, findById: orderFindById, updateOne: orderUpdateOne },
 }));
 vi.mock("#utils/database/helper/order", () => ({ flattenOrderProducts: (order: unknown) => order }));
 vi.mock("#utils/database/helper/inventory", () => ({ getStockRequirements: vi.fn(), releaseStock: vi.fn() }));
-vi.mock("#utils/realtime/bus", () => ({ publish: vi.fn() }));
+vi.mock("#utils/realtime/bus", () => ({ publish }));
 
 describe("admin table and kitchen route scoping", () => {
 	beforeEach(() => {
@@ -46,13 +49,17 @@ describe("admin table and kitchen route scoping", () => {
 			held: false,
 			notes: "",
 			priority: "normal",
-			products: [{ _id: "product-1", adminApproved: true, prepared: false }],
+			products: [
+				{ _id: "product-1", adminApproved: true, prepared: false },
+				{ _id: "product-2", adminApproved: false, prepared: false },
+			],
 			restaurantID: "restaurant-a",
 			save: orderSave,
 			state: "preparing",
 			stockReserved: false,
 		};
 		orderFindById.mockResolvedValue(kitchenOrder);
+		orderUpdateOne.mockResolvedValue({ matchedCount: 1 });
 	});
 
 	it("scopes table creation to the authenticated restaurant", async () => {
@@ -83,7 +90,8 @@ describe("admin table and kitchen route scoping", () => {
 		const post = (body: Record<string, unknown>) => POST(new Request("http://localhost/api/admin/order/action", { body: JSON.stringify(body), method: "POST" }));
 
 		expect((await post({ action: "itemToggle", orderID: "order-1", productIndex: 0 })).status).toBe(200);
-		expect(kitchenOrder.products[0]?.prepared).toBe(true);
+		expect(orderUpdateOne).toHaveBeenCalledWith({ _id: "order-1", "products._id": "product-1" }, { $set: { "products.$.prepared": true } });
+		expect(publish).toHaveBeenCalledWith("restaurant-a", "order.updated", { orderID: "order-1" });
 		expect((await post({ action: "hold", orderID: "order-1" })).status).toBe(200);
 		expect(kitchenOrder.held).toBe(true);
 		expect((await post({ action: "rush", orderID: "order-1" })).status).toBe(200);
@@ -100,6 +108,8 @@ describe("admin table and kitchen route scoping", () => {
 
 		expect((await post({ action: "itemToggle", orderID: "order-1", productIndex: 5 })).status).toBe(400);
 		expect((await post({ action: "itemToggle", orderID: "order-1", productIndex: "__proto__" })).status).toBe(400);
+		expect((await post({ action: "itemToggle", orderID: "order-1", productIndex: null })).status).toBe(400);
+		expect((await post({ action: "itemToggle", orderID: "order-1", productIndex: 1 })).status).toBe(400);
 		expect((await post({ action: "rejectOnActive", orderID: "order-1" })).status).toBe(200);
 		expect(kitchenOrder.state).toBe("reject");
 	});
