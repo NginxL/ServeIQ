@@ -16,8 +16,24 @@
 		box-shadow: 0 10px 10px -10px rgb(0 0 0 / 10%);
 		padding: 20px 30px;
 
+		.avatarButton {
+			border: none;
+			background: none;
+			padding: 0;
+			cursor: pointer;
+
+			&:disabled {
+				cursor: default;
+				opacity: 0.6;
+			}
+		}
+
 		.avatar {
 			margin-right: 24px;
+		}
+
+		.avatarInput {
+			display: none;
 		}
 
 		.restaurantDetails {
@@ -43,8 +59,11 @@
 			}
 		}
 
-		.logout {
+		.cardActions {
 			margin-left: auto;
+			display: flex;
+			align-items: center;
+			gap: 10px;
 		}
 	}
 }
@@ -53,9 +72,14 @@
 	.settingsAccount {
 		padding: 10px 25px 25px;
 
-		.profileSettingsCard  {
+		.profileSettingsCard {
+			display: grid;
+			grid-template-columns: auto minmax(0, 1fr);
+			gap: 10px 16px;
+
 			.avatar {
-				display: none;
+				--avatarSize: 64px !important;
+				margin-right: 0;
 			}
 
 			.restaurantDetails {
@@ -66,6 +90,10 @@
 				.address {
 					font-size: 16px;
 				}
+			}
+
+			.cardActions {
+				grid-column: 1 / -1;
 			}
 		}
 	}
