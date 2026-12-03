@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
 import connectDB from "#utils/database/connect";
-import { getStockRequirements, reserveStock } from "#utils/database/helper/inventory";
+import { getLowStockIngredients, getStockRequirements, reserveStock } from "#utils/database/helper/inventory";
 import { Menus, type TMenu } from "#utils/database/models/menu";
 import { Orders, type TOrder, type TProduct } from "#utils/database/models/order";
 import { requireCustomerSession } from "#utils/helper/authHelper";
@@ -50,6 +50,7 @@ export async function POST(req: Request) {
 					order.products = [...order.products, ...products];
 					order.stockReserved = true;
 					await order.save({ session: transactionSession });
+					publish(restaurantID, "order.updated", { orderID: order._id.toString() });
 					return NextResponse.json({ message: "Additional items ordered successfully", status: 200 });
 				}
 				const newOrder = await new Orders({
@@ -69,6 +70,24 @@ export async function POST(req: Request) {
 			} catch (transactionError) {
 				if (!/transaction|replica set|mongos|not supported/i.test(transactionError instanceof Error ? transactionError.message : "")) throw transactionError;
 				response = await place();
+			}
+			if (response.ok) {
+				try {
+					const lowStock = await getLowStockIngredients(
+						restaurantID,
+						requirements.map(({ ingredientID }) => ingredientID)
+					);
+					lowStock.forEach((ingredient) =>
+						publish(restaurantID, "inventory.low", {
+							ingredientID: ingredient._id.toString(),
+							name: ingredient.name,
+							stock: ingredient.stock,
+							unit: ingredient.unit,
+						})
+					);
+				} catch (error) {
+					console.log(error);
+				}
 			}
 			return response;
 		} finally {

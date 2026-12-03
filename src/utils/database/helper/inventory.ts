@@ -31,6 +31,11 @@ export const getStockRequirements = async (
 	return [...quantities.values()];
 };
 
+export const getLowStockIngredients = (restaurantID: string, ingredientIDs: mongoose.Types.ObjectId[]) => {
+	if (!ingredientIDs.length) return Promise.resolve([]);
+	return Ingredients.find({ _id: { $in: ingredientIDs }, $expr: { $lte: ["$stock", "$lowStockThreshold"] }, restaurantID }).lean();
+};
+
 export const reserveStock = async (restaurantID: string, requirements: StockRequirement[], session?: mongoose.ClientSession) => {
 	const reserved: StockRequirement[] = [];
 	for (const requirement of requirements) {

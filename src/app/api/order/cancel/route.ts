@@ -5,6 +5,7 @@ import { getStockRequirements, releaseStock } from "#utils/database/helper/inven
 import { Orders, type TOrder } from "#utils/database/models/order";
 import { requireCustomerSession } from "#utils/helper/authHelper";
 import { CatchNextResponse } from "#utils/helper/common";
+import { publish } from "#utils/realtime/bus";
 
 export async function POST() {
 	try {
@@ -26,6 +27,7 @@ export async function POST() {
 		}
 
 		await order.save();
+		publish(restaurantID, "order.updated", { orderID: order._id.toString() });
 
 		return NextResponse.json({ message: "Order canceled.", status: 200 });
 	} catch (err) {

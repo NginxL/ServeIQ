@@ -136,6 +136,13 @@
 	margin-top: 24px;
 }
 
+.kitchenAccess {
+	border-top: 1px solid var(--colorContentTertiary);
+	margin: 56px auto 0;
+	max-width: 1000px;
+	padding-top: 40px;
+}
+
 @media (width <= 600px) {
 	.staffEditor {
 		padding: 28px 16px 36px;

@@ -13,16 +13,25 @@ import { fetcher } from "#utils/helper/common";
 import "./staffEditor.scss";
 
 type TStaffRow = { _id: string; name: string; role: string; phone?: string; salary: number; active: boolean };
+type TKitchenRow = { _id: string; username: string };
 const EMPTY = { name: "", phone: "", role: "waiter", salary: "" };
+const EMPTY_KITCHEN = { username: "", password: "" };
 
 const StaffEditor = () => {
 	const { data, isLoading, mutate } = useSWR<TStaffRow[]>("/api/admin/staff", fetcher);
+	const { data: kitchenData, mutate: mutateKitchen } = useSWR<TKitchenRow[]>("/api/admin/kitchen", fetcher);
 	const [editing, setEditing] = useState<TStaffRow>();
 	const [open, setOpen] = useState(false);
 	const [deleting, setDeleting] = useState<TStaffRow>();
 	const [form, setForm] = useState(EMPTY);
 	const [loading, setLoading] = useState(false);
+	const [kitchenEditing, setKitchenEditing] = useState<TKitchenRow>();
+	const [kitchenOpen, setKitchenOpen] = useState(false);
+	const [kitchenDeleting, setKitchenDeleting] = useState<TKitchenRow>();
+	const [kitchenForm, setKitchenForm] = useState(EMPTY_KITCHEN);
+	const [kitchenLoading, setKitchenLoading] = useState(false);
 	const staff = Array.isArray(data) ? data : [];
+	const kitchens = Array.isArray(kitchenData) ? kitchenData : [];
 	const payroll = staff.filter(({ active }) => active).reduce((sum, { salary }) => sum + salary, 0);
 
 	const openEditor = (member?: TStaffRow) => {
@@ -72,6 +81,46 @@ const StaffEditor = () => {
 		if (deleting && (await request(`/api/admin/staff?id=${deleting._id}`, { method: "DELETE" }, "Staff removed"))) setDeleting(undefined);
 	};
 
+	const openKitchen = (login?: TKitchenRow) => {
+		setKitchenEditing(login);
+		setKitchenForm({ password: "", username: login?.username ?? "" });
+		setKitchenOpen(true);
+	};
+	const closeKitchen = () => {
+		setKitchenOpen(false);
+		setKitchenEditing(undefined);
+	};
+	const kitchenRequest = async (url: string, init: RequestInit, success: string) => {
+		setKitchenLoading(true);
+		try {
+			const response = await fetch(url, { headers: { "Content-Type": "application/json" }, ...init });
+			const result = await response.json().catch(() => null);
+			if (!response.ok) return toast.error(result?.message ?? "Request failed");
+			toast.success(success);
+			await mutateKitchen();
+			return true;
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Request failed");
+		} finally {
+			setKitchenLoading(false);
+		}
+	};
+	const saveKitchen = async (event: FormEvent) => {
+		event.preventDefault();
+		if (!kitchenForm.username.trim()) return toast.warn("Kitchen username is required");
+		if (!kitchenEditing && !kitchenForm.password) return toast.warn("Kitchen password is required");
+		const body = { ...kitchenForm, id: kitchenEditing?._id, ...(kitchenForm.password ? {} : { password: undefined }) };
+		const saved = await kitchenRequest(
+			"/api/admin/kitchen",
+			{ body: JSON.stringify(body), method: kitchenEditing ? "PATCH" : "POST" },
+			kitchenEditing ? "Kitchen login updated" : "Kitchen login added"
+		);
+		if (saved) closeKitchen();
+	};
+	const removeKitchen = async () => {
+		if (kitchenDeleting && (await kitchenRequest(`/api/admin/kitchen?id=${kitchenDeleting._id}`, { method: "DELETE" }, "Kitchen login removed"))) setKitchenDeleting(undefined);
+	};
+
 	return (
 		<section className="staffEditor">
 			<header className="staffHeader">
@@ -118,6 +167,42 @@ const StaffEditor = () => {
 				<NoContent animationName="GhostNoContent" label="No staff yet" />
 			)}
 
+			<div className="kitchenAccess">
+				<header className="staffHeader">
+					<div>
+						<p className="staffEyebrow">Access</p>
+						<h1>
+							Kitchen <span>logins</span>
+						</h1>
+						<p className="staffSummary">
+							{kitchens.length} kitchen login{kitchens.length === 1 ? "" : "s"}
+						</p>
+					</div>
+					<Button icon="2b" iconType="solid" label="Add login" onClick={() => openKitchen()} />
+				</header>
+				{kitchens.length ? (
+					<div className="staffGrid">
+						{kitchens.map((login) => (
+							<article className="staffCard" key={login._id}>
+								<div className="staffAvatar">
+									<Icon code="f86b" type="solid" />
+								</div>
+								<div className="staffDetails">
+									<h2>{login.username}</h2>
+									<p>Kitchen login</p>
+								</div>
+								<div className="staffActions">
+									<Button aria-label={`Reset password for ${login.username}`} icon="f084" iconType="solid" onClick={() => openKitchen(login)} type="secondary" />
+									<Button aria-label={`Delete ${login.username}`} icon="f2ed" iconType="solid" onClick={() => setKitchenDeleting(login)} type="secondaryDanger" />
+								</div>
+							</article>
+						))}
+					</div>
+				) : (
+					<NoContent animationName="GhostNoContent" label="No kitchen logins yet" />
+				)}
+			</div>
+
 			{open && (
 				<Modal open setOpen={(value) => !value && closeEditor()}>
 					<form className="staffModal" onSubmit={save}>
@@ -151,6 +236,46 @@ const StaffEditor = () => {
 						<div className="staffModalActions">
 							<Button disabled={loading} label="Cancel" onClick={() => setDeleting(undefined)} type="secondary" />
 							<Button disabled={loading} label="Delete" loading={loading} onClick={remove} type="secondaryDanger" />
+						</div>
+					</div>
+				</Modal>
+			)}
+			{kitchenOpen && (
+				<Modal open setOpen={(value) => !value && closeKitchen()}>
+					<form className="staffModal" onSubmit={saveKitchen}>
+						<h2>
+							{kitchenEditing ? "Reset" : "Add"} <span>kitchen login</span>
+						</h2>
+						<Textfield
+							className="staffField"
+							onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setKitchenForm({ ...kitchenForm, username: event.target.value })}
+							placeholder="Kitchen username"
+							value={kitchenForm.username}
+						/>
+						<Textfield
+							className="staffField"
+							onChange={(event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setKitchenForm({ ...kitchenForm, password: event.target.value })}
+							placeholder={kitchenEditing ? "New password (leave blank to keep)" : "Password"}
+							type="password"
+							value={kitchenForm.password}
+						/>
+						<div className="staffModalActions">
+							<Button disabled={kitchenLoading} icon="f00d" iconType="solid" onClick={closeKitchen} type="secondaryDanger" />
+							<Button disabled={kitchenLoading} label="Save" loading={kitchenLoading} type="submit" />
+						</div>
+					</form>
+				</Modal>
+			)}
+			{kitchenDeleting && (
+				<Modal open setOpen={(value) => !value && setKitchenDeleting(undefined)}>
+					<div className="staffModal">
+						<h2>
+							Remove <span>kitchen login?</span>
+						</h2>
+						<p className="staffMuted">Delete {kitchenDeleting.username}? Anyone signed in with it keeps access until their session expires.</p>
+						<div className="staffModalActions">
+							<Button disabled={kitchenLoading} label="Cancel" onClick={() => setKitchenDeleting(undefined)} type="secondary" />
+							<Button disabled={kitchenLoading} label="Delete" loading={kitchenLoading} onClick={removeKitchen} type="secondaryDanger" />
 						</div>
 					</div>
 				</Modal>

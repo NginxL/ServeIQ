@@ -94,6 +94,21 @@ export default function KitchenDisplay() {
 	}, [loadOrders, session.data?.role]);
 
 	useEffect(() => {
+		if (session.data?.role !== "admin" && session.data?.role !== "kitchen") return;
+		let active = true;
+		fetch("/api/admin/inventory/alerts")
+			.then((response) => (response.ok ? response.json() : []))
+			.then((items: Array<{ name: string; stock: number; unit: string }>) => {
+				if (!(active && Array.isArray(items))) return;
+				setLowStock((current) => [...new Set([...current, ...items.map(({ name, stock, unit }) => `${name} (${stock} ${unit})`)])]);
+			})
+			.catch(() => undefined);
+		return () => {
+			active = false;
+		};
+	}, [session.data?.role]);
+
+	useEffect(() => {
 		const arm = () => {
 			audio.current ??= new AudioContext();
 			audio.current.resume().catch(() => undefined);
@@ -154,7 +169,8 @@ export default function KitchenDisplay() {
 					<p>
 						{visibleOrders.length} of {orders.length} {orders.length === 1 ? "ticket" : "tickets"}
 					</p>
-					<Button icon="e09f" iconType="solid" label="Dashboard" onClick={openDashboard} />
+					{session.data.role === "admin" && <Button icon="e09f" iconType="solid" label="Dashboard" onClick={openDashboard} />}
+					<Button icon="f011" iconType="solid" label="Sign out" onClick={() => router.push("/logout")} />
 				</div>
 			</header>
 			<div className="toolbar">
