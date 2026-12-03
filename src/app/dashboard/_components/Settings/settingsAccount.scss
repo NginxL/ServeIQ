@@ -57,6 +57,18 @@
 				font-variation-settings: 'wdth' 75, 'wght' 300;
 				margin: 5px 2px;
 			}
+
+			.detailsForm {
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				width: 100%;
+
+				.xtrTextfield {
+					width: 100%;
+					max-width: 460px;
+				}
+			}
 		}
 
 		.cardActions {

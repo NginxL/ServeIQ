@@ -3,7 +3,7 @@ import { useSession } from "next-auth/react";
 import type { ChangeEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
-import { Avatar, Button, Spinner } from "xtreme-ui";
+import { Avatar, Button, Spinner, Textfield } from "xtreme-ui";
 
 import { useAdmin } from "#components/context/useContext";
 import { splitStringByFirstWord } from "#utils/helper/common";
@@ -20,6 +20,9 @@ const SettingsAccount = () => {
 	const session = useSession();
 	const avatarInput = useRef<HTMLInputElement>(null);
 	const [avatarLoading, setAvatarLoading] = useState(false);
+	const [editingDetails, setEditingDetails] = useState(false);
+	const [savingDetails, setSavingDetails] = useState(false);
+	const [detailsForm, setDetailsForm] = useState({ name: "", address: "" });
 	const [restaurantName, setRestaurantName] = useState<string[]>([]);
 
 	useEffect(() => {
@@ -72,6 +75,36 @@ const SettingsAccount = () => {
 		}
 	};
 
+	const startDetailsEdit = () => {
+		setDetailsForm({ name: profile?.name ?? "", address: profile?.address ?? "" });
+		setEditingDetails(true);
+	};
+
+	const saveDetails = async () => {
+		const name = detailsForm.name.trim();
+		if (!name) return toast.warn("Restaurant name is required");
+
+		setSavingDetails(true);
+		try {
+			const req = await fetch("/api/admin/profile", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ name, address: detailsForm.address }),
+			});
+			const res = await req.json().catch(() => null);
+
+			if (!req.ok) return toast.error(res?.message || "Unable to update details");
+
+			await profileMutate();
+			setEditingDetails(false);
+			toast.success(res?.message || "Restaurant details updated");
+		} catch (error) {
+			toast.error(error instanceof Error ? error.message : "Unable to update details");
+		} finally {
+			setSavingDetails(false);
+		}
+	};
+
 	if (session.status === "loading" || !profile) return <Spinner fullpage label="Loading Account..." />;
 
 	return (
@@ -82,22 +115,58 @@ const SettingsAccount = () => {
 				</button>
 				<input accept="image/jpeg,image/png,image/webp" className="avatarInput" onChange={onAvatarSelect} ref={avatarInput} type="file" />
 				<div className="restaurantDetails">
-					<h1 className="name">
-						{restaurantName[0]} <span>{restaurantName[1]}</span>
-					</h1>
-					<h6 className="address">{profile?.address}</h6>
+					{editingDetails ? (
+						<div className="detailsForm">
+							<Textfield
+								onChange={(event: ChangeEvent<HTMLInputElement>) => setDetailsForm({ ...detailsForm, name: event.target.value })}
+								onEnterKey={saveDetails}
+								placeholder="Restaurant name"
+								value={detailsForm.name}
+							/>
+							<Textfield
+								onChange={(event: ChangeEvent<HTMLInputElement>) => setDetailsForm({ ...detailsForm, address: event.target.value })}
+								onEnterKey={saveDetails}
+								placeholder="Address"
+								value={detailsForm.address}
+							/>
+						</div>
+					) : (
+						<>
+							<h1 className="name">
+								{restaurantName[0]} <span>{restaurantName[1]}</span>
+							</h1>
+							<h6 className="address">{profile?.address}</h6>
+						</>
+					)}
 				</div>
 				<div className="cardActions">
-					{profile.avatar ? (
-						<Button
-							aria-label="Remove avatar"
-							icon="f00d"
-							iconType="solid"
-							loading={avatarLoading}
-							onClick={() => updateAvatar(null)}
-							type="secondaryDanger"
-						/>
-					) : null}
+					{editingDetails ? (
+						<>
+							<Button aria-label="Save restaurant details" icon="f00c" iconType="solid" loading={savingDetails} onClick={saveDetails} />
+							<Button
+								aria-label="Cancel editing"
+								disabled={savingDetails}
+								icon="f00d"
+								iconType="solid"
+								onClick={() => setEditingDetails(false)}
+								type="secondary"
+							/>
+						</>
+					) : (
+						<>
+							<Button aria-label="Edit restaurant details" icon="f044" iconType="solid" onClick={startDetailsEdit} type="secondary" />
+							{profile.avatar ? (
+								<Button
+									aria-label="Remove avatar"
+									icon="f00d"
+									iconType="solid"
+									loading={avatarLoading}
+									onClick={() => updateAvatar(null)}
+									type="secondaryDanger"
+								/>
+							) : null}
+						</>
+					)}
 					<Button className="logout" icon="f011" onClick={() => router.push("/logout")} />
 				</div>
 			</div>
