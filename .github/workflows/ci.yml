@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec tsc --noEmit
+      - name: Lint (informational — existing lint debt is tracked in the audit)
+        run: pnpm check
+        continue-on-error: true
+      - run: pnpm test
+      - run: pnpm build
+        env:
+          MONGODB_URI: mongodb://127.0.0.1:27017/ci
+          NEXTAUTH_SECRET: ci-dummy-secret-not-for-production
+          NEXTAUTH_URL: http://localhost:3000
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000

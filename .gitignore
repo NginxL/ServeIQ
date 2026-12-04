@@ -42,5 +42,4 @@ CLAUDE.md
 specs
 .opencode
 opencode.json
-vitest.config.ts
 seed.spec.ts~

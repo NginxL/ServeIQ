@@ -7,8 +7,9 @@
 		"url": "https://github.com/khawajaacode/ServeIQ/issues"
 	},
 	"scripts": {
+		"dev": "next dev",
 		"play": "next dev",
-		"dev": "doppler run --command=\"PORT=3050 next dev\"",
+		"dev:doppler": "doppler run --command=\"PORT=3050 next dev\"",
 		"build:dev": "doppler run --command=\"next build\"",
 		"build": "next build",
 		"start": "next start",
@@ -16,9 +17,12 @@
 		"fix": "ultracite fix",
 		"clean": "rm -rf node_modules pnpm-lock.yaml .next && pnpm install",
 		"test": "vitest run",
-		"test:ui": "vitest run --reporter=ui",
-		"test:debug": "vitest run --debug",
-		"test:watch": "vitest watch"
+		"test:watch": "vitest watch",
+		"db:seed": "node --env-file=.env.local scripts/seed.mjs"
+	},
+	"engines": {
+		"node": ">=20.9.0",
+		"pnpm": ">=10"
 	},
 	"version": "0.1.0",
 	"private": true,

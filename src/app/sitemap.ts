@@ -24,3 +24,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 		...restaurantEntries,
 	];
 }
+
+export const dynamic = "force-dynamic";
