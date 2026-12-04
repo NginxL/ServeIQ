@@ -28,7 +28,7 @@
 	"private": true,
 	"packageManager": "pnpm@10.12.4",
 	"dependencies": {
-		"@ai-sdk/openai-compatible": "^3.0.55",
+		"@ai-sdk/openai-compatible": "^3.0.97",
 		"@yudiel/react-qr-scanner": "^2.6.0",
 		"ai": "^7.0.114",
 		"bcrypt": "^6.0.0",
