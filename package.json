@@ -34,7 +34,7 @@
 		"bcrypt": "^6.0.0",
 		"clsx": "^2.1.1",
 		"mongoose": "^9.10.2",
-		"next": "16.3.6",
+		"next": "16.4.6",
 		"next-auth": "^4.24.15",
 		"react": "19.3.0",
 		"react-toastify": "^11.1.0",
