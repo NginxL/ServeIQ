@@ -28,7 +28,7 @@ kitchen operations, menus, tables, and settings from authenticated dashboards.
 
 ### Prerequisites
 
-- Node.js `20.9.0` or newer (see [`.nvmrc`](./.nvmrc))
+- Node.js `24` or newer (see [`.nvmrc`](./.nvmrc))
 - pnpm `10` or newer
 - MongoDB — local via Docker, or a MongoDB Atlas connection string
 - Docker (optional, for the local MongoDB container)
