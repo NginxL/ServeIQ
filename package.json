@@ -37,7 +37,7 @@
 		"next": "16.3.6",
 		"next-auth": "^4.24.15",
 		"react": "19.3.0",
-		"react-toastify": "^11.1.0",
+		"react-toastify": "^11.2.0",
 		"sass": "^1.105.0",
 		"swr": "^2.5.1",
 		"xtreme-ui": "^0.0.134"
